@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom'
 function Contact() {
   const navigate = useNavigate()
   
-  // Added state to manage form inputs
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -13,7 +12,9 @@ function Contact() {
     message: ''
   })
 
-  const handleChange = (e) => { // added this arrow function to handle input changes
+  const [error, setError] = useState("")
+
+  const handleChange = (e) => {
     const { name, value } = e.target
     setFormData({
       ...formData,
@@ -21,22 +22,39 @@ function Contact() {
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setError(null)
     
-    console.log('Form Data Submitted:', formData)
-    
-    alert(`Thank you ${formData.firstName}! Your message has been received.`)
-    
-    setFormData({
-      firstName: '',
-      lastName: '',
-      contactNumber: '',
-      email: '',
-      message: ''
-    })
-    
-    navigate('/') // Redirect to home page
+    try {
+      const token = localStorage.getItem("token")
+      const res = await fetch("http://localhost:3000/api/contacts", {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+          token: token
+        },
+        body: JSON.stringify(formData)
+      })
+
+      if (!res.ok) {
+        throw new Error(await res.json() || "Failed to submit contact")
+      }
+      
+      alert(`Thank you ${formData.firstName}! Your message has been received.`)
+      
+      setFormData({
+        firstName: '',
+        lastName: '',
+        contactNumber: '',
+        email: '',
+        message: ''
+      })
+      
+      navigate('/')
+    } catch (error) {
+      setError(error.message || "Failed to submit contact")
+    }
   }
 
   return (
@@ -160,6 +178,7 @@ function Contact() {
             <button type="submit" className="submit-button">
               Send Message
             </button>
+            {error && <p style={{ color: "red" }}>{error}</p>}
           </form>
         </div>
       </div>

@@ -3,14 +3,12 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const path = require("path");
+const jwt = require("jsonwebtoken");
 
-// Load environment variables from the correct location
 dotenv.config({ path: path.join(__dirname, '.env') });
 
-// Create Express app
 const app = express();
 
-// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
@@ -28,10 +26,26 @@ const Project = require("./server/models/project.model");
 const Education = require("./server/models/education.model");
 const User = require("./server/models/user.model");
 
-// Root route
+const requireAuth = (req, res, next) => {
+  try {
+    const token = req.headers.token;
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const userid = payload.sub;
+    req.userid = userid;
+    return next();
+  } catch (error) {
+    return res.status(401).json({ error: "Invalid Token" });
+  }
+};
+
+const authRoutes = require("./server/routes/auth.routes");
+
 app.get("/", function (req, res) {
   res.json({ message: "Welcome to My Portfolio application." });
 });
+
+// AUTH ROUTES
+app.use("/api/auth", authRoutes);
 
 // CONTACT ROUTES
 app.get("/api/contacts", async (req, res) => {
@@ -55,7 +69,7 @@ app.get("/api/contacts/:id", async (req, res) => {
   }
 });
 
-app.post("/api/contacts", async (req, res) => {
+app.post("/api/contacts", requireAuth, async (req, res) => {
   try {
     const contact = await Contact.create(req.body);
     res.status(201).json(contact);
@@ -64,7 +78,7 @@ app.post("/api/contacts", async (req, res) => {
   }
 });
 
-app.put("/api/contacts/:id", async (req, res) => {
+app.put("/api/contacts/:id", requireAuth, async (req, res) => {
   try {
     const contact = await Contact.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!contact) {
@@ -76,7 +90,7 @@ app.put("/api/contacts/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/contacts/:id", async (req, res) => {
+app.delete("/api/contacts/:id", requireAuth, async (req, res) => {
   try {
     const contact = await Contact.findByIdAndDelete(req.params.id);
     if (!contact) {
@@ -88,7 +102,7 @@ app.delete("/api/contacts/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/contacts", async (req, res) => {
+app.delete("/api/contacts", requireAuth, async (req, res) => {
   try {
     const result = await Contact.deleteMany({});
     res.json({ message: `${result.deletedCount} contacts deleted successfully` });
@@ -119,7 +133,7 @@ app.get("/api/projects/:id", async (req, res) => {
   }
 });
 
-app.post("/api/projects", async (req, res) => {
+app.post("/api/projects", requireAuth, async (req, res) => {
   try {
     const project = await Project.create(req.body);
     res.status(201).json(project);
@@ -128,7 +142,7 @@ app.post("/api/projects", async (req, res) => {
   }
 });
 
-app.put("/api/projects/:id", async (req, res) => {
+app.put("/api/projects/:id", requireAuth, async (req, res) => {
   try {
     const project = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!project) {
@@ -140,7 +154,7 @@ app.put("/api/projects/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/projects/:id", async (req, res) => {
+app.delete("/api/projects/:id", requireAuth, async (req, res) => {
   try {
     const project = await Project.findByIdAndDelete(req.params.id);
     if (!project) {
@@ -152,7 +166,7 @@ app.delete("/api/projects/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/projects", async (req, res) => {
+app.delete("/api/projects", requireAuth, async (req, res) => {
   try {
     const result = await Project.deleteMany({});
     res.json({ message: `${result.deletedCount} projects deleted successfully` });
@@ -183,7 +197,7 @@ app.get("/api/qualifications/:id", async (req, res) => {
   }
 });
 
-app.post("/api/qualifications", async (req, res) => {
+app.post("/api/qualifications", requireAuth, async (req, res) => {
   try {
     const qualification = await Education.create(req.body);
     res.status(201).json(qualification);
@@ -192,7 +206,7 @@ app.post("/api/qualifications", async (req, res) => {
   }
 });
 
-app.put("/api/qualifications/:id", async (req, res) => {
+app.put("/api/qualifications/:id", requireAuth, async (req, res) => {
   try {
     const qualification = await Education.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!qualification) {
@@ -204,7 +218,7 @@ app.put("/api/qualifications/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/qualifications/:id", async (req, res) => {
+app.delete("/api/qualifications/:id", requireAuth, async (req, res) => {
   try {
     const qualification = await Education.findByIdAndDelete(req.params.id);
     if (!qualification) {
@@ -216,7 +230,7 @@ app.delete("/api/qualifications/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/qualifications", async (req, res) => {
+app.delete("/api/qualifications", requireAuth, async (req, res) => {
   try {
     const result = await Education.deleteMany({});
     res.json({ message: `${result.deletedCount} qualifications deleted successfully` });
@@ -247,7 +261,7 @@ app.get("/api/users/:id", async (req, res) => {
   }
 });
 
-app.post("/api/users", async (req, res) => {
+app.post("/api/users", requireAuth, async (req, res) => {
   try {
     const user = await User.create(req.body);
     res.status(201).json(user);
@@ -256,7 +270,7 @@ app.post("/api/users", async (req, res) => {
   }
 });
 
-app.put("/api/users/:id", async (req, res) => {
+app.put("/api/users/:id", requireAuth, async (req, res) => {
   try {
     const user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!user) {
@@ -268,7 +282,7 @@ app.put("/api/users/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/users/:id", async (req, res) => {
+app.delete("/api/users/:id", requireAuth, async (req, res) => {
   try {
     const user = await User.findByIdAndDelete(req.params.id);
     if (!user) {
@@ -280,7 +294,7 @@ app.delete("/api/users/:id", async (req, res) => {
   }
 });
 
-app.delete("/api/users", async (req, res) => {
+app.delete("/api/users", requireAuth, async (req, res) => {
   try {
     const result = await User.deleteMany({});
     res.json({ message: `${result.deletedCount} users deleted successfully` });

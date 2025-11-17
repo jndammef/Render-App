@@ -1,13 +1,35 @@
 import React from 'react'
 import './App.css'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import About from './About.jsx'
 import Contact from './Contact.jsx'
 import Projects from './Projects.jsx'
 import Services from './Services.jsx'
+import SignUp from './SignUp.jsx'
+import SignIn from './SignIn.jsx'
+import Education from './Education.jsx'
+import Project from './Project.jsx'
+import AddContact from './AddContact.jsx'
+import ContactsList from './ContactsList.jsx'
+import EducationList from './EducationList.jsx'
+import ProjectsList from './ProjectsList.jsx'
+import EditContact from './EditContact.jsx'
+import EditEducation from './EditEducation.jsx'
+import EditProject from './EditProject.jsx'
 import logo from './assets/jntech1.png'
 
 function App() {
+  const navigate = useNavigate();
+  const userRole = localStorage.getItem("userRole");
+
+  function handleSignOut() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userRole");
+    alert("You have been signed out");
+    navigate("/");
+  }
+
   return (
     <>
       <header>
@@ -28,8 +50,37 @@ function App() {
             <li>
               <Link to="/services">Services</Link>
             </li>
+            <li className="dropdown">
+              <span className="dropdown-toggle">Projects</span>
+              <ul className="dropdown-menu">
+                <li><Link to="/projects">View Projects Page</Link></li>
+                {userRole === 'admin' && <li><Link to="/project">Add Project</Link></li>}
+                <li><Link to="/projects-list">List Projects</Link></li>
+              </ul>
+            </li>
+            <li className="dropdown">
+              <span className="dropdown-toggle">Education</span>
+              <ul className="dropdown-menu">
+                {userRole === 'admin' && <li><Link to="/education">Add Education</Link></li>}
+                <li><Link to="/education-list">List Education</Link></li>
+              </ul>
+            </li>
+            <li className="dropdown">
+              <span className="dropdown-toggle">Contact</span>
+              <ul className="dropdown-menu">
+                <li><Link to="/contact">Contact Me</Link></li>
+                {userRole === 'admin' && <li><Link to="/add-contact">Add Contact</Link></li>} {/* I added this conditional structure to manage the roles. Only admin will view the other options */}
+                <li><Link to="/contacts-list">List Contacts</Link></li>
+              </ul>
+            </li>
             <li>
-              <Link to="/contact">Contact Me</Link>
+              <Link to="/signup">Sign Up</Link>
+            </li>
+            <li>
+              <Link to="/signin">Sign In</Link>
+            </li>
+            <li>
+              <button onClick={handleSignOut} style={{ cursor: 'pointer', padding: '0.5rem 1rem', border: 'none', background: 'transparent', fontWeight: '500', fontSize: '1rem' }}>Sign Out</button>
             </li>
           </ul>
         </nav>
@@ -41,6 +92,17 @@ function App() {
           <Route path="/projects" element={<Projects />} />
           <Route path="/services" element={<Services />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/add-contact" element={<AddContact />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/education" element={<Education />} />
+          <Route path="/project" element={<Project />} />
+          <Route path="/contacts-list" element={<ContactsList />} />
+          <Route path="/education-list" element={<EducationList />} />
+          <Route path="/projects-list" element={<ProjectsList />} />
+          <Route path="/edit-contact/:id" element={<EditContact />} />
+          <Route path="/edit-education/:id" element={<EditEducation />} />
+          <Route path="/edit-project/:id" element={<EditProject />} />
         </Routes>
       </main>
     </>
